@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/onsi/ginkgo/v2 v2.35.0
 	github.com/onsi/gomega v1.44.0
-	github.com/pavel-v-chernykh/keystore-go v2.1.0+incompatible
+	github.com/pavlo-v-chernykh/keystore-go/v4 v4.6.0
 	github.com/prometheus/client_golang v1.25.0
 	k8s.io/api v0.37.3
 	k8s.io/apimachinery v0.37.3

@@ -3,6 +3,9 @@ package configmap
 import (
 	"context"
 	"encoding/pem"
+	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -87,13 +90,17 @@ func (*Webhook) Default(ctx context.Context, cm *corev1.ConfigMap) error {
 	}
 
 	var allPems []*pem.Block
-	for name, content := range cm.Data {
-		pems := readCerts(content)
+	// iterate in sorted order, as the position of a cert is part of its alias
+	for _, name := range slices.Sorted(maps.Keys(cm.Data)) {
+		pems := readCerts(cm.Data[name])
 		l.WithValues("fileName", name, "certs", len(pems)).V(3).Info("found certs")
 		allPems = append(allPems, pems...)
 	}
 
-	b, _ := exportCerts(allPems, pass, cm.CreationTimestamp.Time)
+	b, err := exportCerts(allPems, pass, cm.CreationTimestamp.Time)
+	if err != nil {
+		return fmt.Errorf("creating truststore %q: %w", tsn, err)
+	}
 
 	if cm.BinaryData == nil {
 		cm.BinaryData = make(map[string][]byte)
