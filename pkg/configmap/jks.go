@@ -8,30 +8,28 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pavel-v-chernykh/keystore-go"
+	"github.com/pavlo-v-chernykh/keystore-go/v4"
 )
 
 func exportCerts(pems []*pem.Block, jksPassword string, t time.Time) ([]byte, error) {
-	ks := keystore.KeyStore{}
+	// ordered aliases keep the generated truststore reproducible
+	ks := keystore.New(keystore.WithOrderedAliases())
 
 	for i, p := range pems {
-		ce := &keystore.TrustedCertificateEntry{
-			Entry: keystore.Entry{
-				CreationDate: t,
-			},
+		err := ks.SetTrustedCertificateEntry(alias(p.Bytes, i), keystore.TrustedCertificateEntry{
+			CreationTime: t,
 			Certificate: keystore.Certificate{
 				Content: p.Bytes,
 				Type:    "X.509",
 			},
+		})
+		if err != nil {
+			return nil, err
 		}
-		ce.CreationDate = t
-
-		ks[alias(p.Bytes, i)] = ce
 	}
 
 	var buf bytes.Buffer
-	err := keystore.Encode(&buf, ks, []byte(jksPassword))
-	if err != nil {
+	if err := ks.Store(&buf, []byte(jksPassword)); err != nil {
 		return nil, err
 	}
 	return buf.Bytes(), nil

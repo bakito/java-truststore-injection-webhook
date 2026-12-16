@@ -2,6 +2,8 @@ package configmap_test
 
 import (
 	"context"
+	"encoding/pem"
+	"fmt"
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
@@ -70,6 +72,27 @@ var _ = Describe("Configmap", func() {
 			Ω(err).ShouldNot(HaveOccurred())
 			cacert2 := cm.BinaryData[configmap.DefaultTruststoreName]
 			Ω(cacert1).Should(Equal(cacert2))
+		})
+
+		It("should be reproducible with multiple cert files", func() {
+			for i := range 10 {
+				cm.Data[fmt.Sprintf("%d.pem", i)] = string(pem.EncodeToMemory(&pem.Block{
+					Type:  "CERTIFICATE",
+					Bytes: fmt.Appendf(nil, "cert-%d", i),
+				}))
+			}
+			Ω(wh.Default(ctx, cm)).Should(Succeed())
+			first := cm.BinaryData[configmap.DefaultTruststoreName]
+			for range 10 {
+				Ω(wh.Default(ctx, cm)).Should(Succeed())
+				Ω(cm.BinaryData[configmap.DefaultTruststoreName]).Should(Equal(first))
+			}
+		})
+
+		It("should return an error if a certificate is empty", func() {
+			cm.Data["a.pem"] = cert
+			cm.Data["b.pem"] = "-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n"
+			Ω(wh.Default(ctx, cm)).Should(MatchError(ContainSubstring("empty certificate content")))
 		})
 
 		It("should remove cacert if the label is missing", func() {
