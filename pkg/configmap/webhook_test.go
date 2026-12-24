@@ -26,14 +26,12 @@ var _ = Describe("Configmap", func() {
 			ctx = context.TODO()
 			wh = &configmap.Webhook{}
 			cm = &corev1.ConfigMap{
-				ObjectMeta: metav1.ObjectMeta{
-					CreationTimestamp: metav1.Now(),
-					Labels: map[string]string{
-						configmap.LabelEnabled: "true",
-					},
-					Annotations: map[string]string{},
+				CreationTimestamp: metav1.Now(),
+				Labels: map[string]string{
+					configmap.LabelEnabled: "true",
 				},
-				Data: make(map[string]string),
+				Annotations: map[string]string{},
+				Data:        make(map[string]string),
 			}
 		})
 		It("should add a cacerts binary entry", func() {
