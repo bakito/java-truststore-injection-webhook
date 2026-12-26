@@ -3,7 +3,7 @@ module github.com/bakito/java-truststore-injection-webhook
 go 1.27.5
 
 require (
-	github.com/onsi/ginkgo/v2 v2.36.0
+	github.com/onsi/ginkgo/v2 v2.37.0
 	github.com/onsi/gomega v1.45.0
 	github.com/pavlo-v-chernykh/keystore-go/v4 v4.6.0
 	github.com/prometheus/client_golang v1.25.0
